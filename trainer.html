@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Кабинет тренера — E&E</title>
+<link rel="icon" type="image/png" href="favicon.png">
 <link href="https://fonts.cdnfonts.com/css/singfried" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 </head>
@@ -17,24 +18,21 @@
 const me = requireRole(['trainer']);
 if (me){
   renderChrome('cabinet.html');
-  
   function render() {
     const d = db();
     const trainer = d.trainers.find(t=>t.userId===me.id);
     const my = d.bookings.filter(b=>trainer && b.trainerId===trainer.id);
-    const contacts = getContactsFor('trainer'); // Клиенты
+    const contacts = getContactsFor('trainer');
     const userData = d.users.find(u => u.id === me.id);
 
     document.getElementById('app').innerHTML = `
       <h1 class="page-title">🎓 Кабинет тренера</h1>
-      
       <div class="panel" style="border-color: var(--gold); background: rgba(212,175,55,0.05);">
         <h3>📞 Контакты клиентов</h3>
         <div style="display:flex; gap:20px; flex-wrap:wrap; margin-top:10px;">
           ${contacts.map(c => `<div><b>${esc(c.name)}</b> — <span style="color:var(--gold);">${esc(c.phone || '—')}</span></div>`).join('') || 'Нет клиентов'}
         </div>
       </div>
-
       <div class="panel">
         <h3>📞 Мой номер телефона</h3>
         <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
@@ -42,12 +40,10 @@ if (me){
           <button class="btn btn-sm" onclick="saveMyPhone()">Сохранить</button>
         </div>
       </div>
-
       <div class="stat-grid">
         <div class="stat-card"><div><div class="stat-label">Запросы</div><div class="stat-value">${my.filter(b=>b.status==='pending').length}</div></div><div class="stat-icon">🔔</div></div>
         <div class="stat-card"><div><div class="stat-label">Согласовано</div><div class="stat-value">${my.filter(b=>b.status==='confirmed').length}</div></div><div class="stat-icon">✅</div></div>
       </div>
-
       <div class="panel"><h3>📅 Мой календарь</h3><div id="cal"></div></div>
       <div class="panel"><h3>📋 Записи клиентов</h3><div id="list"></div></div>
     `;
@@ -60,29 +56,22 @@ if (me){
         let actions = '';
         if (b.status==='pending') actions = `<button class="btn btn-sm" onclick="act('${b.id}','confirmed')">Согласовать</button> <button class="btn-outline btn-sm" onclick="act('${b.id}','cancelled')">Отмена</button>`;
         else if (b.status==='confirmed') actions = `<button class="btn btn-sm" onclick="act('${b.id}','completed')">Проведено</button>`;
-        return `<tr><td>${esc(b.clientName||'—')}</td><td>${esc(client.phone||'—')}</td><td>${sv?sv.name:b.serviceId}</td>
-          <td>${fmtDate(b.date)}</td><td>${b.time}</td><td>${statusBadge(b.status)}</td><td>${actions||'—'}</td></tr>`;
+        return `<tr><td>${esc(b.clientName||'—')}</td><td>${esc(client.phone||'—')}</td><td>${sv?sv.name:b.serviceId}</td><td>${fmtDate(b.date)}</td><td>${b.time}</td><td>${statusBadge(b.status)}</td><td>${actions||'—'}</td></tr>`;
       }).join('')}</tbody></table></div>` : '<p class="empty">Записей нет</p>';
-
     renderCalendar('cal', d.calendarEvents.filter(e=>e.userId===me.id));
   }
 
   window.saveMyPhone = function() {
     const val = document.getElementById('my_phone').value.trim();
-    dbUpdate(dd => { 
-      const u = dd.users.find(x=>x.id===me.id); if(u) u.phone = val; 
-      const t = dd.trainers.find(x=>x.userId===me.id); if(t) t.phone = val;
-    });
+    dbUpdate(dd => { const u = dd.users.find(x=>x.id===me.id); if(u) u.phone = val; const t = dd.trainers.find(x=>x.userId===me.id); if(t) t.phone = val; });
     toast('Телефон сохранен'); render();
   };
-
   window.act = function(id, status){
     dbUpdate(d=>{ const b=d.bookings.find(x=>x.id===id); if(b) b.status=status; d.calendarEvents.filter(e=>e.refId===id).forEach(e=>e.status=status); });
     render(); toast('Статус обновлён');
   };
-
   render();
-  renderFooter(); // <-- Подвал
+  renderFooter();
 }
 </script>
 </body>
