@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Услуги — E&E</title>
+<link href="https://fonts.cdnfonts.com/css/singfried" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+  .card-img { width: 100%; height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 10px; background: #222; display: flex; align-items: center; justify-content: center; font-size: 50px; }
+</style>
+</head>
+<body>
+<header class="header"><img src="logo2.jpg" alt="E&E" class="logo-image" onerror="this.style.display='none'"></header>
+<nav class="main-nav" id="mainNav"></nav>
+<div class="auth-wrapper" id="authWrapper"></div>
+
+<div class="wrap">
+  <h1 class="page-title">Наши услуги</h1>
+  <div class="grid" id="servicesGrid"></div>
+</div>
+
+<script src="core.js"></script>
+<script>
+renderChrome('services.html');
+const d = db();
+document.getElementById('servicesGrid').innerHTML = d.services.map(s=>`
+  <div class="card">
+    ${s.image ? `<img src="${s.image}" class="card-img">` : `<div class="card-img">${s.icon}</div>`}
+    <h3>${esc(s.name)}</h3>
+    <div class="price">${money(s.price)} <span style="font-size:13px;color:#999;">${s.unit}</span></div>
+    <p>${esc(s.desc)}</p>
+    <div style="margin-top:16px;">
+      <a href="client.html" class="btn-outline">Записаться</a>
+    </div>
+  </div>`).join('');
+
+renderFooter(); // <-- Подвал
+</script>
+</body>
+</html>
