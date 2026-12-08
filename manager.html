@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Кабинет менеджера — E&E</title>
+<link rel="icon" type="image/png" href="favicon.png">
 <link href="https://fonts.cdnfonts.com/css/singfried" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 </head>
@@ -17,22 +18,18 @@
 const me = requireRole(['manager']);
 if (me){
   renderChrome('cabinet.html');
-  
   function render() {
     const d = db();
-    const contacts = getContactsFor('manager'); // Клиенты
+    const contacts = getContactsFor('manager');
     const userData = d.users.find(u => u.id === me.id);
-
     document.getElementById('app').innerHTML = `
       <h1 class="page-title">🛍 Кабинет менеджера</h1>
-      
       <div class="panel" style="border-color: var(--gold); background: rgba(212,175,55,0.05);">
         <h3>📞 Контакты клиентов</h3>
         <div style="display:flex; gap:20px; flex-wrap:wrap; margin-top:10px;">
           ${contacts.map(c => `<div><b>${esc(c.name)}</b> — <span style="color:var(--gold);">${esc(c.phone || '—')}</span></div>`).join('') || 'Нет клиентов'}
         </div>
       </div>
-
       <div class="panel">
         <h3>📞 Мой номер телефона</h3>
         <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
@@ -40,15 +37,12 @@ if (me){
           <button class="btn btn-sm" onclick="saveMyPhone()">Сохранить</button>
         </div>
       </div>
-
       <div class="stat-grid">
         <div class="stat-card"><div><div class="stat-label">Новые заказы</div><div class="stat-value">${d.orders.filter(o=>o.status==='new').length}</div></div><div class="stat-icon">🆕</div></div>
         <div class="stat-card"><div><div class="stat-label">В работе</div><div class="stat-value">${d.orders.filter(o=>o.status==='processing').length}</div></div><div class="stat-icon">🔄</div></div>
       </div>
-
       <div class="panel"><h3>📦 Заказы клиентов</h3><div id="list"></div></div>
     `;
-
     document.getElementById('list').innerHTML = d.orders.length ? `
       <div class="table-wrap"><table><thead><tr><th>Клиент</th><th>Телефон</th><th>Товары</th><th>Сумма</th><th>Статус</th><th>Действия</th></tr></thead><tbody>
       ${d.orders.map(o=>{
@@ -56,25 +50,20 @@ if (me){
         let act = '';
         if (o.status==='new') act = `<button class="btn btn-sm" onclick="st('${o.id}','processing')">Взять в работу</button>`;
         else if (o.status==='processing') act = `<button class="btn btn-sm" onclick="st('${o.id}','done')">Выполнено</button>`;
-        return `<tr><td>${esc(u.name||'—')}</td><td>${esc(u.phone||'—')}</td>
-          <td>${o.items.map(i=>esc(i.name)+' ('+i.size+') ×'+i.qty).join('<br>')}</td>
-          <td>${money(o.total)}</td><td>${statusBadge(o.status)}</td><td>${act||'—'}</td></tr>`;
+        return `<tr><td>${esc(u.name||'—')}</td><td>${esc(u.phone||'—')}</td><td>${o.items.map(i=>esc(i.name)+' ('+i.size+') ×'+i.qty).join('<br>')}</td><td>${money(o.total)}</td><td>${statusBadge(o.status)}</td><td>${act||'—'}</td></tr>`;
       }).join('')}</tbody></table></div>` : '<p class="empty">Заказов нет</p>';
   }
-
   window.saveMyPhone = function() {
     const val = document.getElementById('my_phone').value.trim();
     dbUpdate(dd => { const u = dd.users.find(x=>x.id===me.id); if(u) u.phone = val; });
     toast('Телефон сохранен'); render();
   };
-
   window.st = function(id, status){
     dbUpdate(d=>{ const o=d.orders.find(x=>x.id===id); if(o) o.status=status; });
     render(); toast('Заказ обновлён');
   };
-
   render();
-  renderFooter(); // <-- Подвал
+  renderFooter();
 }
 </script>
 </body>
