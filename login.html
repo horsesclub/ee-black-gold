@@ -3,38 +3,27 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Вход — E&E Черное Золото</title>
+<link rel="icon" type="image/png" href="favicon.png">
 <link href="https://fonts.cdnfonts.com/css/singfried" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 <style>
-  .auth-tabs {
-    display: flex; gap: 10px; margin-bottom: 25px;
-  }
-  .auth-tab {
-    flex: 1; padding: 12px; text-align: center; cursor: pointer;
-    background: #1a1a1a; border: 2px solid #333; border-radius: 50px;
-    color: #aaa; font-weight: bold; transition: 0.3s;
-  }
-  .auth-tab.active {
-    background: rgba(212,175,55,0.2); border-color: var(--gold); color: var(--gold);
-  }
+  .auth-tabs { display: flex; gap: 10px; margin-bottom: 25px; }
+  .auth-tab { flex: 1; padding: 12px; text-align: center; cursor: pointer; background: #1a1a1a; border: 2px solid #333; border-radius: 50px; color: #aaa; font-weight: bold; transition: 0.3s; }
+  .auth-tab.active { background: rgba(212,175,55,0.2); border-color: var(--gold); color: var(--gold); }
 </style>
 </head>
 <body>
 <header class="header"><img src="logo2.jpg" alt="E&E" class="logo-image" onerror="this.style.display='none'"></header>
 <nav class="main-nav" id="mainNav"></nav>
 <div class="auth-wrapper" id="authWrapper"></div>
-
 <h1 class="page-title">Вход в систему</h1>
 
 <div class="wrap" style="max-width:520px;">
-  
-  <!-- ВКЛАДКИ -->
   <div class="auth-tabs">
     <div class="auth-tab active" id="tabMain" onclick="switchTab('main')">👤 Клиент / Сотрудник</div>
     <div class="auth-tab" id="tabDirector" onclick="switchTab('director')">👑 Директор</div>
   </div>
 
-  <!-- БЛОК: ОБЫЧНЫЙ ВХОД И РЕГИСТРАЦИЯ -->
   <div class="panel" id="blockMain">
     <div style="display:flex; gap:10px; margin-bottom:18px;">
       <button class="btn-outline" id="tabLoginBtn" style="flex:1;">Вход</button>
@@ -61,7 +50,6 @@
       <div class="field"><label>Email</label><input type="email" id="regEmail" required></div>
       <div class="field"><label>Телефон</label><input type="tel" id="regPhone" placeholder="+7 (___) ___-__-__" required></div>
       <div class="field"><label>Пароль (мин. 6)</label><input type="password" id="regPassword" required></div>
-      
       <div id="trainerFields" style="display:none;">
         <div class="field">
           <label>Какие услуги оказываете</label>
@@ -71,12 +59,10 @@
           </select>
         </div>
       </div>
-      
       <button class="btn" type="submit">Зарегистрироваться</button>
     </form>
   </div>
 
-  <!-- БЛОК: ВХОД ДЛЯ ДИРЕКТОРА -->
   <div class="panel" id="blockDirector" style="display:none; border-color: var(--gold);">
     <h3 style="color:var(--gold); text-align:center; margin-bottom:20px;">Вход для директора</h3>
     <form class="form" id="directorLoginForm">
@@ -85,68 +71,38 @@
       <button class="btn" type="submit" style="font-size:18px;">Войти в панель директора</button>
     </form>
   </div>
-
 </div>
 
 <script src="core.js"></script>
 <script>
 (function(){
-  // === 1. АВТОСОЗДАНИЕ ДИРЕКТОРА (если его нет в базе) ===
   const d0 = db();
   if (!d0.users.some(u=>u.role==='director')){
-    d0.users.push({ 
-      id:'u_director', name:'Директор', email:'director@ee.ru', 
-      phone:'+7 900 000-00-00', password:'director', recoveryCode:'EE-DIRECT', 
-      role:'director', createdAt:new Date().toISOString() 
-    });
+    d0.users.push({ id:'u_director', name:'Директор', email:'director@ee.ru', phone:'+7 900 000-00-00', password:'director', recoveryCode:'EE-DIRECT', role:'director', createdAt:new Date().toISOString() });
     dbSave(d0);
   }
-  
   renderChrome('login.html');
   if (currentUser()) location.href='cabinet.html';
 
-  // === 2. ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК (ГЛАВНАЯ) ===
   window.switchTab = function(tab) {
     const tabMain = document.getElementById('tabMain');
     const tabDirector = document.getElementById('tabDirector');
     const blockMain = document.getElementById('blockMain');
     const blockDirector = document.getElementById('blockDirector');
-
-    if (tab === 'main') {
-      tabMain.classList.add('active');
-      tabDirector.classList.remove('active');
-      blockMain.style.display = 'block';
-      blockDirector.style.display = 'none';
-    } else {
-      tabMain.classList.remove('active');
-      tabDirector.classList.add('active');
-      blockMain.style.display = 'none';
-      blockDirector.style.display = 'block';
-    }
+    if (tab === 'main') { tabMain.classList.add('active'); tabDirector.classList.remove('active'); blockMain.style.display = 'block'; blockDirector.style.display = 'none'; }
+    else { tabMain.classList.remove('active'); tabDirector.classList.add('active'); blockMain.style.display = 'none'; blockDirector.style.display = 'block'; }
   };
 
-  // === 3. ПЕРЕКЛЮЧЕНИЕ ВХОД/РЕГИСТРАЦИЯ ВНУТРИ ОБЫЧНОГО БЛОКА ===
   const loginForm = document.getElementById('loginForm');
   const regForm = document.getElementById('regForm');
   const roleSel = document.getElementById('regRole');
   const trainerFields = document.getElementById('trainerFields');
 
-  roleSel.addEventListener('change', ()=>{
-    trainerFields.style.display = roleSel.value === 'trainer' ? 'block' : 'none';
-  });
+  roleSel.addEventListener('change', ()=>{ trainerFields.style.display = roleSel.value === 'trainer' ? 'block' : 'none'; });
 
-  document.getElementById('tabLoginBtn').onclick = ()=>{
-    loginForm.style.display='flex'; regForm.style.display='none';
-    document.getElementById('tabLoginBtn').className='btn';
-    document.getElementById('tabRegBtn').className='btn-outline';
-  };
-  document.getElementById('tabRegBtn').onclick = ()=>{
-    loginForm.style.display='none'; regForm.style.display='flex';
-    document.getElementById('tabLoginBtn').className='btn-outline';
-    document.getElementById('tabRegBtn').className='btn';
-  };
+  document.getElementById('tabLoginBtn').onclick = ()=>{ loginForm.style.display='flex'; regForm.style.display='none'; document.getElementById('tabLoginBtn').className='btn'; document.getElementById('tabRegBtn').className='btn-outline'; };
+  document.getElementById('tabRegBtn').onclick = ()=>{ loginForm.style.display='none'; regForm.style.display='flex'; document.getElementById('tabLoginBtn').className='btn-outline'; document.getElementById('tabRegBtn').className='btn'; };
 
-  // === 4. ОБЫЧНЫЙ ВХОД ===
   loginForm.addEventListener('submit', e=>{
     e.preventDefault();
     const r = loginAs(document.getElementById('loginEmail').value, document.getElementById('loginPassword').value);
@@ -154,46 +110,32 @@
     location.href = 'cabinet.html';
   });
 
-  // === 5. ВХОД ДИРЕКТОРА ===
   document.getElementById('directorLoginForm').addEventListener('submit', e=>{
     e.preventDefault();
-    const email = document.getElementById('dirEmail').value;
-    const password = document.getElementById('dirPassword').value;
-    
-    const r = loginAs(email, password);
+    const r = loginAs(document.getElementById('dirEmail').value, document.getElementById('dirPassword').value);
     if (!r.ok) return alert(r.msg);
-    
-    // Проверка, что это действительно директор
-    if (r.user.role !== 'director') {
-      return alert('Этот аккаунт не является директором.');
-    }
-    
+    if (r.user.role !== 'director') return alert('Этот аккаунт не является директором.');
     location.href = 'director.html';
   });
 
-  // === 6. РЕГИСТРАЦИЯ ===
   regForm.addEventListener('submit', e=>{
     e.preventDefault();
     const role = roleSel.value;
+    if (role === 'director') return alert('Регистрация директора запрещена.');
     const name = document.getElementById('regName').value.trim();
     const email = document.getElementById('regEmail').value.trim();
     const phone = document.getElementById('regPhone').value.trim();
     const password = document.getElementById('regPassword').value;
-    
     if (password.length < 6) return alert('Пароль минимум 6 символов.');
     if (!phone) return alert('Введите номер телефона.');
-
     const extra = {};
     if (role==='trainer'){
       extra.services = Array.from(document.getElementById('regTrainerServices').selectedOptions).map(o=>o.value);
       if (!extra.services.length) extra.services = ['s_train'];
     }
-    
     const r = register({ name, email, phone, password, role, extra });
     if (!r.ok) return alert(r.msg);
-    
     alert('Регистрация успешна!\n\nВАШ КОД ВОССТАНОВЛЕНИЯ: ' + r.user.recoveryCode + '\n\nОбязательно сохраните его.');
-    
     localStorage.setItem('ee_current', r.user.id);
     location.href = 'cabinet.html';
   });
