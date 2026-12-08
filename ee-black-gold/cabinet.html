@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Личный кабинет — E&E</title>
+<link href="https://fonts.cdnfonts.com/css/singfried" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<script src="core.js"></script>
+<script>
+(function(){
+  const u = currentUser();
+  if (!u){ location.href='login.html'; return; }
+  const map = { client:'client.html', trainer:'trainer.html', manager:'manager.html',
+                owner:'owner.html', admin:'admin.html', director:'director.html' };
+  location.href = map[u.role] || 'client.html';
+})();
+</script>
+</body>
+</html>
